@@ -43,7 +43,8 @@ for (const [size, device] of Object.entries(sizes)) {
     const { defaultBrowserType: _, ...options } = device;
     const context = await browser.newContext({ ...options, colorScheme: scheme, locale: 'de-AT', deviceScaleFactor: size === 'handy' ? 2 : 1 });
     const page = await context.newPage();
-    const shot = (name) => page.screenshot({ path: `screenshots/${size}-${scheme}-${name}.png`, fullPage: true });
+    // NUR_SICHTBAR=1: nur der sichtbare Ausschnitt (zum Herzeigen).
+    const shot = (name) => page.screenshot({ path: `screenshots/${size}-${scheme}-${name}.png`, fullPage: !process.env.NUR_SICHTBAR });
     await page.goto(url);
     await shot('leer');
     await page.goto(`${url}#/sicherung`);
