@@ -15,7 +15,7 @@ async function seed() {
   const other = { ...newProfile('Max Muster'), id: 'u2' };
   await saveProfile(profile);
   await saveProfile(other);
-  await saveMedication(newMedication({ id: 'm1', name: 'Übungsmittel Ä', strength: '2,5', photo: PHOTO, barcode: '9001234567894' }));
+  await saveMedication(newMedication({ id: 'm1', name: 'Übungsmittel Ä', strength: '2,5', photo: PHOTO, barcode: '9001234567896' }));
   await saveMedication(newMedication({ id: 'm2', name: 'Testtropfen', unit: 'Tropfen', strength: '10' }));
   await saveMedication(newMedication({ id: 'm3', name: 'Unbenutzt', archived: true }));
   await savePlan(

@@ -6,15 +6,15 @@ const GS = '\x1d';
 
 describe('Produktnummer aus Barcodes', () => {
   it('EAN-13, Code 39, Code 128', () => {
-    expect(productCode({ format: 'EAN13', text: '9001234567894', gs1: false })).toBe('9001234567894');
+    expect(productCode({ format: 'EAN13', text: '9001234567896', gs1: false })).toBe('9001234567896');
     expect(productCode({ format: 'Code39', text: 'TEST-123', gs1: false })).toBe('TEST-123');
     expect(productCode({ format: 'Code128', text: '12345678', gs1: false })).toBe('12345678');
   });
   it('DataMatrix: nur GTIN, keine Seriennummer', () => {
-    const text = `010900123456789417270131` + `10CH123${GS}21SERIE999`;
-    expect(productCode({ format: 'DataMatrix', text, gs1: true })).toBe('9001234567894');
-    expect(productCode({ format: 'DataMatrix', text: `21SERIE999${GS}0109001234567894`, gs1: true })).toBe('9001234567894');
-    expect(productCode({ format: 'DataMatrix', text: '(01)09001234567894(21)ABC', gs1: true })).toBe('9001234567894');
+    const text = `010900123456789617270131` + `10CH123${GS}21SERIE999`;
+    expect(productCode({ format: 'DataMatrix', text, gs1: true })).toBe('9001234567896');
+    expect(productCode({ format: 'DataMatrix', text: `21SERIE999${GS}0109001234567896`, gs1: true })).toBe('9001234567896');
+    expect(productCode({ format: 'DataMatrix', text: '(01)09001234567896(21)ABC', gs1: true })).toBe('9001234567896');
   });
   it('PPN', () => {
     const text = `[)>\x1e06${GS}9N111234567842${GS}1TCH1${GS}SSERIE\x1e\x04`;
@@ -25,7 +25,7 @@ describe('Produktnummer aus Barcodes', () => {
     expect(productCode({ format: 'DataMatrix', text: '21SERIE', gs1: true })).toBeNull();
   });
   it('GTIN-14 und EAN-13 passen zusammen', () => {
-    expect(normalizeCode('09001234567894')).toBe('9001234567894');
+    expect(normalizeCode('09001234567896')).toBe('9001234567896');
   });
 });
 
