@@ -57,9 +57,9 @@ export function EntryEditor({ planId, entryId }: { planId: string; entryId: stri
   };
 
   const remove = () => {
-    const before = plan.entries;
-    app.updatePlan({ ...plan, entries: before.filter((e) => e.id !== entry.id) });
-    app.toast(`${med?.name ?? 'Eintrag'} aus dem Plan entfernt.`, () => app.updatePlan({ ...plan, entries: before }));
+    const index = plan.entries.indexOf(entry);
+    app.updatePlan({ ...plan, entries: plan.entries.filter((e) => e.id !== entry.id) });
+    app.toast(`${med?.name ?? 'Eintrag'} aus dem Plan entfernt.`, () => app.restoreEntry(plan.id, entry, index));
     navigate(`plan/${plan.id}`, true);
   };
 

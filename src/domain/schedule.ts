@@ -1,5 +1,5 @@
 /** Berechnet den Plan aus den Angaben. Ändert nie Mengen und lässt nie Einnahmen weg. */
-import { addDays, weekday, toDayNumber } from './date';
+import { addDays, weekday, toDayNumber, fromDayNumber, WEEKDAYS_SHORT } from './date';
 import { isDue, rhythmError } from './rhythm';
 import { parseScheme, formatAmount } from './scheme';
 import { formatDuration, formatTime, isSkippedLocalTime, parseTime, toInstant, fromInstant } from './time';
@@ -76,6 +76,8 @@ export interface Warning {
   planDate: string;
   medicationIds: string[];
   text: string;
+  /** Hinweis zum Abstand desselben Medikaments, keine verletzte Regel */
+  spacing?: boolean;
 }
 
 export interface PlanDay {
@@ -235,14 +237,17 @@ function spacingWarnings(
       };
       if (wall(next) - wall(prev) !== gap) causes.push('die Zeitumstellung');
       if (!causes.length) continue;
+      const at = (o: Occurrence) => {
+        const l = fromInstant(o.instant);
+        return `${WEEKDAYS_SHORT[weekday(fromDayNumber(l.day))]} ${formatTime(l.minutes)}`;
+      };
+      const amounts =
+        next.amount === prev.amount ? '' : ` Mengen: ${formatAmount(prev.amount)} und ${formatAmount(next.amount)}.`;
       result.push({
+        spacing: true,
         planDate: nextDate,
         medicationIds: [next.entry.medicationId],
-        text: `${nameOf(next.entry.medicationId)}: zwischen ${formatTime(fromInstant(prev.instant).minutes)} und ${formatTime(
-          fromInstant(next.instant).minutes,
-        )} liegen nur ${formatDuration(gap)} statt ${formatDuration(interval)} (${causes.join(', ')}). ${
-          next.amount === prev.amount ? '' : `Mengen: ${formatAmount(prev.amount)} und ${formatAmount(next.amount)}.`
-        }`.trim(),
+        text: `${nameOf(next.entry.medicationId)}: zwischen ${at(prev)} und ${at(next)} liegen nur ${formatDuration(gap)} statt ${formatDuration(interval)} (${causes.join(', ')}).${amounts}`,
       });
     }
   }

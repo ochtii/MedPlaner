@@ -129,6 +129,16 @@ test('Medikamente: Warnung beim Löschen nennt Pläne, Profile trennen Pläne', 
   await expect(page.getByText('Lege mit „Neuer Plan“')).toBeVisible();
 });
 
+test('Entfernten Eintrag wiederherstellen, spätere Änderungen bleiben', async ({ page }) => {
+  await createPlan(page);
+  await page.getByRole('link', { name: /Testmittel B/ }).click();
+  await page.getByRole('button', { name: 'Aus Plan entfernen' }).click();
+  await page.getByLabel('Planname').fill('Umbenannt');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await expect(page.getByRole('link', { name: /Testmittel B/ })).toBeVisible();
+  await expect(page.getByLabel('Planname')).toHaveValue('Umbenannt');
+});
+
 test('Barcode aus Foto: bekannter Code öffnet das Medikament, unbekannter füllt ein neues Formular', async ({ page }) => {
   await page.getByRole('link', { name: 'Medikamente' }).click();
   const scan = async (fixture: string) => {

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Data } from '../data/store';
-import type { Medication, Plan, Profile } from '../domain/types';
+import type { Entry, Medication, Plan, Profile } from '../domain/types';
 
 export interface Confirm {
   title: string;
@@ -18,6 +18,8 @@ export interface App {
   reload(): Promise<void>;
   /** sofort sichtbar und sofort gespeichert */
   updatePlan(plan: Plan): void;
+  /** einen entfernten Eintrag wieder einsetzen */
+  restoreEntry(planId: string, entry: Entry, index: number): void;
   selectProfile(id: string): Promise<void>;
   ask(options: Confirm): Promise<'confirm' | 'alternative' | null>;
   toast(text: string, undo?: () => void): void;

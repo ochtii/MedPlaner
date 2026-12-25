@@ -96,4 +96,6 @@ Berechnung getrennt von der Oberfläche halten. Tests bei jeder Regeländerung. 
 nach jedem Abschnitt pushen. Nach jeder Veröffentlichung den Live-Link nennen.
 
 ## Aktueller Stand und offene Punkte
-- Grundgerüst angelegt, Aufbau läuft.
+- Alle geplanten Funktionen sind gebaut; Unit- und Browser-Tests laufen (Chromium lokal, WebKit in Actions).
+- Nur auf echten Geräten prüfbar: Kamera-Scan, Teilen/Speichern der Dateien am iPhone, Home-Bildschirm,
+  Offline-Texterkennung in Safari, ICS-Import, Ausdruck.

@@ -207,6 +207,8 @@ details.more > .body { padding: var(--s2) 0 var(--s4); }
 .intakes { list-style: none; margin: 0; padding: 0; }
 .intake { display: grid; grid-template-columns: 4.75rem 1fr auto; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--line); align-items: start; }
 .intake .time { line-height: 1.2; }
+.tag.next-day { display: inline-block; white-space: normal; line-height: 1.25; }
+.tag.next-day span { display: block; }
 .intake .name { font-weight: 600; overflow-wrap: anywhere; }
 .amount { font-size: var(--fs-l); font-weight: 600; white-space: nowrap; }
 .week { display: grid; gap: var(--s5); }

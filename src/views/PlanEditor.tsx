@@ -26,7 +26,7 @@ export function PlanEditor({ planId }: { planId: string }) {
 
   const change = (values: Partial<Plan>) => {
     setProblems([]);
-    app.updatePlan({ ...plan, ...values, updatedAt: new Date().toISOString() });
+    app.updatePlan({ ...plan, ...values });
   };
   const nameOf = (id: string) => app.meds.get(id)?.name ?? 'Unbekannt';
   const stale = existing && existing.fingerprint !== fingerprint(plan, app.meds);
@@ -154,7 +154,7 @@ export function PlanEditor({ planId }: { planId: string }) {
                       {(p) => (
                         <select {...p} value={rule[side]} onChange={(e) => setRule(rule.id, { [side]: e.target.value })}>
                           <option value="">Bitte wählen</option>
-                          {usedMeds.map((id) => (
+                          {[...new Set([...usedMeds, ...(rule[side] ? [rule[side]] : [])])].map((id) => (
                             <option key={id} value={id}>
                               {nameOf(id)}
                             </option>

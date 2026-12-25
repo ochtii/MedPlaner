@@ -4,7 +4,7 @@ import { useApp } from '../ui/app-context';
 import { Back, Notice, Segmented, Title } from '../ui/components';
 import { saveGenerated } from '../data/store';
 import { fingerprint, generate, planProblems, type Generated } from '../domain/generated';
-import type { Intake } from '../domain/schedule';
+import type { Intake, Warning } from '../domain/schedule';
 import { formatAmount } from '../domain/scheme';
 import { addDays, formatDate, formatDayMonth, toDayNumber, weekday, WEEKDAYS_LONG, WEEKDAYS_SHORT } from '../domain/date';
 import { todayInVienna } from '../domain/time';
@@ -16,7 +16,7 @@ import type { Plan } from '../domain/types';
 import { DISCLAIMER, shiftText } from '../export/texts';
 import { NotFound } from './NotFound';
 
-function Row({ intake, g, plan, photo }: { intake: Intake; g: Generated; plan: Plan; photo: boolean }) {
+function Row({ intake, g, plan, photo, short }: { intake: Intake; g: Generated; plan: Plan; photo?: boolean; short?: boolean }) {
   const med = g.medications[intake.medicationId]!;
   const entry = plan.entries.find((e) => e.id === intake.entryId);
   const hints = entry ? hintsOf(entry) : [];
@@ -24,14 +24,18 @@ function Row({ intake, g, plan, photo }: { intake: Intake; g: Generated; plan: P
     <li className="intake">
       <div>
         <span className="time">{intake.time}</span>
-        {intake.nextDay && <span className="tag">Folgetag {formatDayMonth(intake.date)}</span>}
+        {intake.nextDay && (
+          <span className="tag next-day">
+            Folgetag <span>{formatDayMonth(intake.date)}</span>
+          </span>
+        )}
       </div>
       <div>
         <div className="name">{med.name}</div>
         {med.strength && <div className="small">{med.strength}</div>}
         {hints.length > 0 && <div className="small muted">{hints.join(', ')}</div>}
         {intake.manual && <span className="tag">manuelle Zeit</span>}
-        {intake.shift && <div className="small muted">{shiftText(intake.shift)}</div>}
+        {intake.shift && <div className="small muted">{short ? `verschoben von ${intake.shift.fromTime}` : shiftText(intake.shift)}</div>}
         {photo && med.photo && <img className="thumb" src={med.photo} alt={`Foto ${med.name}`} />}
       </div>
       <div className="amount">
@@ -40,6 +44,23 @@ function Row({ intake, g, plan, photo }: { intake: Intake; g: Generated; plan: P
         <span className="sr-only"> mal</span>
       </div>
     </li>
+  );
+}
+
+function WarningBox({ title, list, dated }: { title: string; list: Warning[]; dated: boolean }) {
+  if (!list.length) return null;
+  return (
+    <Notice warn>
+      <strong>{title}</strong>
+      <ul>
+        {list.map((w, i) => (
+          <li key={i}>
+            {w.planDate && dated ? `${WEEKDAYS_SHORT[weekday(w.planDate)]} ${formatDayMonth(w.planDate)}: ` : ''}
+            {w.text}
+          </li>
+        ))}
+      </ul>
+    </Notice>
   );
 }
 
@@ -167,18 +188,19 @@ export function PlanView({ planId }: { planId: string }) {
         </button>
       </div>
 
-      {warnings.length > 0 && (
-        <Notice warn>
-          <strong>Bitte beachten</strong>
-          <ul>
-            {warnings.map((w, i) => (
-              <li key={i}>
-                {w.planDate && tab === 'week' ? `${WEEKDAYS_SHORT[weekday(w.planDate)]} ${formatDayMonth(w.planDate)}: ` : ''}
-                {w.text}
-              </li>
-            ))}
-          </ul>
-        </Notice>
+      <WarningBox title="Bitte beachten" list={warnings.filter((w) => !w.spacing)} dated={tab === 'week'} />
+      {warnings.some((w) => w.spacing) && (
+        <p className="small">
+          <a
+            href="#abstand"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('abstand')?.scrollIntoView();
+            }}
+          >
+            {warnings.filter((w) => w.spacing).length} Hinweise zu verkürzten Abständen unter dem Plan
+          </a>
+        </p>
       )}
       {otherWarnings > 0 && <p className="small muted">{otherWarnings} weitere Hinweise an anderen Tagen.</p>}
 
@@ -212,7 +234,7 @@ export function PlanView({ planId }: { planId: string }) {
               ) : (
                 <ul className="intakes">
                   {d.intakes.map((i) => (
-                    <Row key={i.key} intake={i} g={g} plan={plan} photo={false} />
+                    <Row key={i.key} intake={i} g={g} plan={plan} short />
                   ))}
                 </ul>
               )}
@@ -220,6 +242,10 @@ export function PlanView({ planId }: { planId: string }) {
           ))}
         </div>
       )}
+
+      <div id="abstand">
+        <WarningBox title="Verkürzte Abstände" list={warnings.filter((w) => w.spacing)} dated={tab === 'week'} />
+      </div>
 
       {g.schedule.asNeeded.length > 0 && (
         <section className="section" aria-labelledby="asneeded">

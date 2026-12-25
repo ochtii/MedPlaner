@@ -31,6 +31,8 @@ export function App() {
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const timer = useRef(0);
   const update = useServiceWorker();
+  const latest = useRef(data);
+  latest.current = data;
 
   const reload = useCallback(async () => setData(await loadData()), []);
   useEffect(() => {
@@ -56,15 +58,25 @@ export function App() {
         return false;
       }
     };
+    const updatePlan = (changed: Plan) => {
+      const plan = { ...changed, updatedAt: new Date().toISOString() };
+      setData((d) => d && { ...d, plans: d.plans.some((p) => p.id === plan.id) ? d.plans.map((p) => (p.id === plan.id ? plan : p)) : [...d.plans, plan] });
+      void guard(() => savePlan(plan));
+    };
     return {
       data,
       profile: data.profiles.find((p) => p.id === data.activeProfileId)!,
       meds: new Map(data.medications.map((m) => [m.id, m])),
       reload,
       guard,
-      updatePlan(plan: Plan) {
-        setData((d) => d && { ...d, plans: d.plans.some((p) => p.id === plan.id) ? d.plans.map((p) => (p.id === plan.id ? plan : p)) : [...d.plans, plan] });
-        void guard(() => savePlan(plan));
+      updatePlan,
+      restoreEntry(planId, entry, index) {
+        // Auf dem neuesten Stand aufsetzen, damit spätere Änderungen erhalten bleiben.
+        const plan = latest.current?.plans.find((p) => p.id === planId);
+        if (!plan || plan.entries.some((e) => e.id === entry.id)) return;
+        const entries = [...plan.entries];
+        entries.splice(index, 0, entry);
+        updatePlan({ ...plan, entries });
       },
       async selectProfile(id) {
         await setMeta('activeProfileId', id);
